@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CO₂ Energy Conversion System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#0b0c10;--panel:#1f2833;--text:#c5c6c7;--neon-blue:#66fcf1;--neon-dark:#45a29e;--danger:#ff4c4c;--success:#00ff9d;--gold:#ffd700}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+        h1,h2,h3,h4{font-family:'Orbitron',sans-serif;color:var(--neon-blue)}
+        nav{display:flex;justify-content:space-between;padding:1rem 2rem;background:rgba(31,40,51,0.95);border-bottom:1px solid var(--neon-dark);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+        .nav-brand{font-size:1.3rem;font-weight:700;font-family:'Orbitron';background:linear-gradient(90deg,var(--neon-blue),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-controls button{background:var(--bg);color:var(--neon-blue);border:1px solid var(--neon-blue);padding:6px 12px;cursor:pointer;border-radius:6px;transition:all .3s;margin-left:10px;font-weight:500}
+        .nav-controls button:hover{background:var(--neon-blue);color:var(--bg);box-shadow:0 0 15px var(--neon-blue);transform:translateY(-2px)}
+        .container{max-width:1200px;margin:0 auto;padding:2rem}
+        .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+        .panel{background:var(--panel);padding:1.5rem;border-radius:12px;border:1px solid #333;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+        .neon-border{border:1px solid var(--neon-dark);box-shadow:0 0 15px rgba(69,162,158,.3)}
+        .slider-container{background:linear-gradient(135deg,#000,#111);padding:1.2rem;text-align:center;border-bottom:1px solid var(--neon-dark);position:relative;overflow:hidden}
+        .slider-container::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(102,252,241,.1),transparent);animation:shine 3s infinite}
+        @keyframes shine{100%{left:100%}}
+        .slider-text{font-family:'Orbitron';font-size:1.4rem;color:var(--neon-blue);animation:fade 3s infinite alternate}
+        @keyframes fade{from{opacity:.6}to{opacity:1;text-shadow:0 0 20px var(--neon-blue),0 0 40px var(--neon-dark)}}
+        .disclaimer{background:rgba(255,76,76,.12);border-left:4px solid var(--danger);padding:1rem 1.5rem;margin:1.5rem 0 2.5rem;border-radius:0 8px 8px 0;color:#ffdddd;font-size:.95rem}
+        .diagram-container{width:100%;min-height:200px;background:linear-gradient(180deg,#000,#0a0a0f);border-radius:12px;margin:1.5rem 0;display:flex;align-items:center;justify-content:center;border:1px solid var(--neon-dark)}
+        .flow-line{stroke:var(--neon-blue);stroke-width:3;stroke-dasharray:10;animation:dash 1s linear infinite}
+        @keyframes dash{to{stroke-dashoffset:-20}}
+        .meter-box{text-align:center;padding:1.2rem;background:rgba(0,0,0,.4);border-radius:10px;margin-top:.5rem;border:1px solid rgba(102,252,241,.2);transition:transform .2s}
+        .meter-box:hover{transform:translateY(-3px);box-shadow:0 5px 20px rgba(102,252,241,.15)}
+        .meter-value{font-size:2rem;font-family:'Orbitron';color:#fff;text-shadow:0 0 12px var(--neon-blue);margin-top:.3rem}
+        canvas{width:100%;height:150px;background:linear-gradient(180deg,#000,#050508);border-radius:8px;margin-top:1rem;border:1px solid var(--neon-dark)}
+        .intro-hero{background:linear-gradient(135deg,rgba(31,40,51,.95) 0%,rgba(11,12,16,.98) 100%);border:2px solid transparent;border-radius:16px;padding:2.5rem;margin:2rem 0 3rem;position:relative;overflow:hidden;animation:introGlow 4s ease-in-out infinite alternate}
+        .intro-hero::before{content:'';position:absolute;top:-2px;left:-2px;right:-2px;bottom:-2px;background:linear-gradient(45deg,var(--neon-blue),var(--gold),var(--neon-dark),var(--neon-blue));background-size:400% 400%;border-radius:18px;z-index:-1;animation:gradientFlow 8s ease infinite;opacity:.7}
+        @keyframes gradientFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        @keyframes introGlow{from{box-shadow:0 0 20px rgba(102,252,241,.3)}to{box-shadow:0 0 35px rgba(102,252,241,.6),0 0 60px rgba(255,215,0,.3)}}
+        .intro-hero h2{font-size:2rem;margin-bottom:1.5rem;text-align:center;background:linear-gradient(90deg,var(--neon-blue),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .intro-lead{font-size:1.15rem;color:#e0e0e0;margin-bottom:2rem;padding:1.2rem;background:rgba(69,162,158,.1);border-left:4px solid var(--neon-blue);border-radius:0 8px 8px 0;line-height:1.7}
+        .intro-step{margin:2rem 0;padding:1.5rem;background:rgba(0,0,0,.3);border-radius:12px;border:1px solid rgba(102,252,241,.2);position:relative;padding-left:4.5rem;transition:transform .3s,box-shadow .3s}
+        .intro-step:hover{transform:translateX(5px);box-shadow:0 5px 25px rgba(102,252,241,.15)}
+        .step-badge{position:absolute;left:1.2rem;top:1.3rem;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--neon-blue),var(--neon-dark));color:#000;font-family:'Orbitron';font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 0 15px var(--neon-blue)}
+        .intro-step h4{color:var(--gold);margin-bottom:.8rem;font-size:1.2rem}
+        .intro-step p{color:#c5c6c7;line-height:1.7;font-size:1rem}
+        .intro-footer{margin-top:2.5rem;padding:1.5rem;background:linear-gradient(135deg,rgba(102,252,241,.1),rgba(255,215,0,.08));border-radius:12px;border:1px solid rgba(255,215,0,.3);text-align:center;font-style:italic}
+        .intro-footer p{color:#e0e0e0;font-size:1.05rem}
+        .intro-footer em{color:var(--neon-blue)}
+        .particles{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;border-radius:16px}
+        .particle{position:absolute;width:4px;height:4px;background:var(--neon-blue);border-radius:50%;animation:float 6s infinite ease-in-out;opacity:.6}
+        @keyframes float{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-20px) translateX(10px)}}
+        @media(max-width:900px){.grid-2{grid-template-columns:1fr}.intro-hero{padding:2rem 1.5rem}.intro-hero h2{font-size:1.6rem}.intro-step{padding-left:4rem}.step-badge{width:36px;height:36px;font-size:1rem}}
+        @media(max-width:600px){.container{padding:1rem}nav{padding:.8rem 1rem}.nav-brand{font-size:1.1rem}.intro-hero{padding:1.5rem 1rem;margin:1.5rem 0 2.5rem}.intro-hero h2{font-size:1.4rem}.intro-step{padding:1.2rem 1rem 1.2rem 3.8rem;margin:1.5rem 0}.step-badge{left:.8rem;top:1rem;width:32px;height:32px;font-size:.9rem}.intro-step h4{font-size:1.1rem}}
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-brand" data-i18n="nav_title">CO₂ to Energy System</div>
+        <div class="nav-controls">
+            <button onclick="toggleLang()" id="lang-btn">EN ⇄ BN</button>
+        </div>
+    </nav>
+
+    <div class="slider-container">
+        <div class="slider-text" id="slider-display">⏳ Initializing System...</div>
+    </div>
+
+    <div class="container">
+        <div class="disclaimer">
+            <strong data-i18n="disclaimer_title">Safety Disclaimer:</strong>
+            <span data-i18n="disclaimer_text">Conceptual simulation model. Real implementation requires industrial power electronics.</span>
+        </div>
+        
+        <div id="dynamic-sections"></div>
+        
+        <div class="grid-2">
+            <div class="panel neon-border">
+                <h2 data-i18n="live_dash">Live Dashboard</h2>
+                <div class="grid-2" style="margin-top:1rem;gap:1rem">
+                    <div class="meter-box"><div data-i18n="voltage_dc">DC Voltage</div><div class="meter-value" id="meter-dc">0.0 V</div></div>
+                    <div class="meter-box"><div data-i18n="voltage_ac">AC Output</div><div class="meter-value" id="meter-ac">0 V</div></div>
+                    <div class="meter-box"><div data-i18n="co2_level">CO₂ Rate</div><div class="meter-value" id="meter-co2">0 %</div></div>
+                    <div class="meter-box"><div data-i18n="efficiency">Efficiency</div><div class="meter-value" id="meter-eff">0 %</div></div>
+                </div>
+                <div style="margin-top:1rem" data-i18n="graph_title">Output Graph</div>
+                <canvas id="graphCanvas"></canvas>
+            </div>
+            <div class="panel neon-border">
+                <h2 data-i18n="energy_flow">Energy Flow</h2>
+                <div class="diagram-container">
+                    <svg width="100%" height="180" viewBox="0 0 800 150">
+                        <rect x="10" y="50" width="100" height="50" rx="5" fill="#1f2833" stroke="#45a29e" stroke-width="2"/>
+                        <text x="60" y="80" fill="#66fcf1" text-anchor="middle" font-family="Orbitron" font-size="13">CO₂ Bank</text>
+                        <line x1="110" y1="75" x2="160" y2="75" class="flow-line"/>
+                        <rect x="160" y="30" width="200" height="90" rx="5" fill="#1f2833" stroke="#45a29e" stroke-width="2"/>
+                        <text x="260" y="80" fill="#66fcf1" text-anchor="middle" font-family="Orbitron" font-size="13">Cell Bank (DC)</text>
+                        <line x1="360" y1="75" x2="410" y2="75" class="flow-line"/>
+                        <rect x="410" y="40" width="150" height="70" rx="5" fill="#1f2833" stroke="#ff4c4c" stroke-width="2"/>
+                        <text x="485" y="80" fill="#ff4c4c" text-anchor="middle" font-family="Orbitron" font-size="13">Inverter</text>
+                        <line x1="560" y1="75" x2="610" y2="75" class="flow-line"/>
+                        <rect x="610" y="50" width="100" height="50" rx="5" fill="#1f2833" stroke="#66fcf1" stroke-width="2"/>
+                        <text x="660" y="80" fill="#66fcf1" text-anchor="middle" font-family="Orbitron" font-size="13">220V Load</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel neon-border">
+            <h2 data-i18n="video_title">Demo Video</h2>
+            <iframe id="yt-iframe" width="100%" height="400" src="https://www.youtube.com/embed/ScMzIvxBSi4" frameborder="0" allowfullscreen style="margin-top:1rem;border-radius:8px;border:1px solid var(--neon-dark)"></iframe>
+        </div>
+    </div>
+
+    <script>
+    // ==================== I18N TRANSLATIONS ====================
+    const i18n = {
+        nav_title:{en:"CO₂ to Energy System",bn:"CO₂ থেকে শক্তি সিস্টেম"},
+        disclaimer_title:{en:"Safety Disclaimer:",bn:"নিরাপত্তা সতর্কতা:"},
+        disclaimer_text:{en:"Conceptual simulation model. Real implementation requires industrial power electronics.",bn:"এটি একটি ধারণাগত সিমুলেশন মডেল। বাস্তব বাস্তবায়নের জন্য শিল্পমানের ইলেকট্রনিক্স প্রয়োজন।"},
+        live_dash:{en:"Live Dashboard",bn:"লাইভ ড্যাশবোর্ড"},
+        voltage_dc:{en:"DC Voltage (Cell Bank)",bn:"ডিসি ভোল্টেজ (সেল ব্যাংক)"},
+        voltage_ac:{en:"AC Output (Inverter)",bn:"এসি আউটপুট (ইনভার্টার)"},
+        co2_level:{en:"CO₂ Absorption Rate",bn:"CO₂ শোষণ হার"},
+        efficiency:{en:"System Efficiency",bn:"সিস্টেম দক্ষতা"},
+        graph_title:{en:"Output Stability Graph",bn:"আউটপুট গ্রাফ"},
+        energy_flow:{en:"System Energy Flow",bn:"শক্তি প্রবাহ ডায়াগ্রাম"},
+        video_title:{en:"Demo Video",bn:"ডেমো ভিডিও"}
+    };
+
+    // ==================== APP STATE ====================
+    let currentLang = 'en';
+    let sliderIndex = 0;
+    let graphData = Array(50).fill(0);
+    
+    // Static content data (no admin = no dynamic editing)
+    const contentData = {
+        sliders: [
+            { en: "Welcome to the Future of Energy", bn: "শক্তির ভবিষ্যতে আপনাকে স্বাগতম" },
+            { en: "Converting CO₂ to Usable Electricity", bn: "CO₂ কে ব্যবহারযোগ্য বিদ্যুতে রূপান্তর করা হচ্ছে" },
+            { en: "Clean Energy Innovation", bn: "পরিচ্ছন্ন শক্তি উদ্ভাবন" },
+            { en: "Building a Sustainable Tomorrow", bn: "টেকসই আগামীর পথে" }
+        ],
+        sections: [
+            {
+                type: "intro-hero",
+                title_en: "🌐 Project Introduction", 
+                title_bn: "🇧🇩 প্রকল্প পরিচিতি",
+                content_en: `<p class="intro-lead">This project presents a conceptual and engineering-based energy model that explores the futuristic idea of converting captured carbon dioxide (CO₂) into usable electrical energy through an integrated electrochemical and power conversion system.</p><div class="intro-step"><span class="step-badge">01</span><h4>CO₂ Capture & Chemical-Energy Pathway</h4><p>In the first stage, CO₂ is captured and utilized as part of a simulated chemical-energy pathway. The system then demonstrates how multiple electrochemical cells can be arranged in a structured cell bank to generate low-voltage direct current (DC) electricity. Each individual cell contributes a small voltage output, and when combined in series, they form a higher cumulative voltage system capable of powering small electronic loads in a controlled environment.</p></div><div class="intro-step"><span class="step-badge">02</span><h4>Voltage Regulation & Inverter Step-Up</h4><p>The generated low-voltage DC power is then passed through a simulated voltage regulation and inverter-based step-up system inspired by industrial IPS/UPS technology. This stage represents the theoretical conversion of approximately 10–12 volts DC into a higher usable AC voltage level (such as 220V), demonstrating the principle of voltage transformation used in real-world power systems.</p></div><div class="intro-step"><span class="step-badge">03</span><h4>Objective & Vision</h4><p>The objective of this project is not only to demonstrate energy conversion but also to highlight the importance of carbon utilization, renewable energy innovation, and smart electrical system design. It showcases how future energy systems could integrate chemical processes, electrochemical cells, and power electronics to create sustainable solutions for global energy and environmental challenges.</p></div><div class="intro-footer"><p>🔬 <em>This model serves as an educational and engineering prototype, helping visualize how interdisciplinary technologies—chemistry, physics, and electrical engineering—can work together to design next-generation clean energy systems.</em></p></div>`,
+                content_bn: `<p class="intro-lead">এই প্রকল্পটি একটি ধারণাভিত্তিক ও প্রকৌশল-নির্ভর শক্তি মডেল, যেখানে ভবিষ্যতের একটি উন্নত ধারণা উপস্থাপন করা হয়েছে—কার্বন ডাই-অক্সাইড (CO₂) সংগ্রহ করে সেটিকে একটি সমন্বিত ইলেক্ট্রোকেমিক্যাল ও পাওয়ার কনভার্সন সিস্টেমের মাধ্যমে বৈদ্যুতিক শক্তিতে রূপান্তর করা।</p><div class="intro-step"><span class="step-badge">০১</span><h4>CO₂ সংগ্রহ ও রাসায়নিক-শক্তি প্রক্রিয়া</h4><p>প্রথম ধাপে CO₂ গ্যাস সংগ্রহ করে একটি নিয়ন্ত্রিত রাসায়নিক-শক্তি প্রক্রিয়ার অংশ হিসেবে ব্যবহার করা হয়। এরপর একাধিক ইলেক্ট্রোকেমিক্যাল সেল একত্র করে একটি সেল ব্যাংক তৈরি করা হয়, যেখানে প্রতিটি সেল স্বল্প মাত্রার ডিসি (DC) ভোল্টেজ উৎপন্ন করে। এই ছোট ছোট ভোল্টেজগুলো সিরিজ আকারে যুক্ত হয়ে একটি তুলনামূলক উচ্চ ভোল্টেজ সিস্টেম তৈরি করে, যা ছোট বৈদ্যুতিক ডিভাইস চালাতে সক্ষম।</p></div><div class="intro-step"><span class="step-badge">০২</span><h4>ভোল্টেজ রেগুলেশন ও ইনভার্টার স্টেপ-আপ</h4><p>এরপর উৎপন্ন নিম্ন ভোল্টেজ ডিসি পাওয়ারকে একটি ইনভার্টার-ভিত্তিক ভোল্টেজ স্টেপ-আপ সিস্টেমের মাধ্যমে রূপান্তর করা হয়, যা IPS/UPS প্রযুক্তির ধারণার উপর ভিত্তি করে তৈরি। এই ধাপে প্রায় ১০–১২ ভোল্ট ডিসি শক্তিকে তাত্ত্বিকভাবে ২২০ ভোল্ট এসি শক্তিতে রূপান্তরের ধারণা উপস্থাপন করা হয়, যা বাস্তব বিদ্যুৎ ব্যবস্থার ভোল্টেজ ট্রান্সফরমেশনের নীতিকে বোঝায়।</p></div><div class="intro-step"><span class="step-badge">০৩</span><h4>লক্ষ্য ও ভবিষ্যৎ দৃষ্টিভঙ্গি</h4><p>এই প্রকল্পের মূল লক্ষ্য শুধু শক্তি উৎপাদন প্রদর্শন নয়, বরং কার্বন ব্যবহারের গুরুত্ব, নবায়নযোগ্য শক্তির উদ্ভাবন এবং আধুনিক বৈদ্যুতিক সিস্টেম ডিজাইন সম্পর্কে ধারণা প্রদান করা। এটি দেখায় কিভাবে ভবিষ্যতের শক্তি ব্যবস্থা রাসায়নিক প্রক্রিয়া, ইলেক্ট্রোকেমিক্যাল সেল এবং পাওয়ার ইলেকট্রনিক্সকে একত্রিত করে একটি টেকসই সমাধান তৈরি করতে পারে।</p></div><div class="intro-footer"><p>🔬 <em>এই মডেলটি একটি শিক্ষামূলক ও প্রকৌশল ভিত্তিক প্রোটোটাইপ, যা রসায়ন, পদার্থবিজ্ঞান এবং ইলেকট্রিক্যাল ইঞ্জিনিয়ারিংয়ের সমন্বয়ে ভবিষ্যতের সবুজ শক্তি প্রযুক্তি কিভাবে তৈরি হতে পারে তা দৃশ্যমানভাবে উপস্থাপন করে।</em></p></div>`
+            },
+            {
+                type: "normal",
+                title_en: "Technical Overview", 
+                title_bn: "প্রযুক্তিগত বিবরণ",
+                content_en: "This project explores the theoretical conversion of captured Carbon Dioxide into electrical energy using an advanced electrochemical cell bank. The system simulates CO₂ absorption, catalytic conversion, and multi-cell voltage stacking to demonstrate proof-of-concept energy generation principles.",
+                content_bn: "এই প্রকল্পটি একটি উন্নত ইলেক্ট্রোকেমিক্যাল সেল ব্যাঙ্ক ব্যবহার করে ক্যাপচার করা কার্বন ডাই অক্সাইডকে বৈদ্যুতিক শক্তিতে তাত্ত্বিক রূপান্তর করে। সিস্টেমটি CO₂ শোষণ, অনুঘটক রূপান্তর এবং মাল্টি-সেল ভোল্টেজ স্ট্যাকিং সিমুলেট করে প্রমাণ-ধারণা শক্তি উৎপাদন নীতি প্রদর্শন করে।"
+            },
+            {
+                type: "normal",
+                title_en: "How It Works", 
+                title_bn: "কিভাবে কাজ করে",
+                content_en: "CO₂ is absorbed and passed through catalytic cells. Each cell generates a small DC voltage (≈1V). These are combined in series (10 cells = ≈10V DC) and stepped up via an inverter to usable AC voltage (220V). Real-world implementation would require industrial-grade power electronics and safety systems.",
+                content_bn: "CO₂ শোষিত হয় এবং অনুঘটক কোষের মধ্য দিয়ে যায়। প্রতিটি সেল একটি ছোট ডিসি ভোল্টেজ তৈরি করে (≈১ভি)। এগুলো সিরিজে একত্রিত করা হয় (১০ সেল = ≈১০ভি ডিসি) এবং ইনভার্টারের মাধ্যমে ব্যবহারযোগ্য এসি ভোল্টেজে (২২০ভি) রূপান্তর করা হয়। বাস্তব বাস্তবায়নের জন্য শিল্পমানের পাওয়ার ইলেকট্রনিক্স ও নিরাপত্তা ব্যবস্থা প্রয়োজন।"
+            }
+        ]
+    };
+
+    // ==================== INITIALIZATION ====================
+    window.onload = function() {
+        console.log("🚀 System booting (public view)...");
+        renderAll();
+        setInterval(updateSimulation, 1000);
+        setInterval(rotateSlider, 4000);
+        drawGraph();
+    };
+
+    // ==================== RENDERING ====================
+    function renderAll(){
+        applyTranslations();
+        renderDynamicSections();
+        rotateSlider(); // Initial slider
+    }
+
+    function toggleLang(){
+        currentLang = currentLang === 'en' ? 'bn' : 'en';
+        renderAll();
+    }
+
+    function applyTranslations(){
+        document.querySelectorAll('[data-i18n]').forEach(el=>{
+            const key = el.getAttribute('data-i18n');
+            if(i18n[key] && i18n[key][currentLang]) {
+                el.innerText = i18n[key][currentLang];
+            }
+        });
+    }
+
+    function renderDynamicSections(){
+        const container = document.getElementById('dynamic-sections');
+        if(!container) return;
+        container.innerHTML = '';
+        
+        contentData.sections.forEach(sec => {
+            if(sec.type === 'intro-hero'){
+                const title = currentLang === 'en' ? sec.title_en : sec.title_bn;
+                const content = currentLang === 'en' ? sec.content_en : sec.content_bn;
+                container.innerHTML += `<section class="intro-hero neon-border">
+                    <div class="particles" id="intro-particles"></div>
+                    <h2>${title}</h2>
+                    <div class="intro-content">${content}</div>
+                </section>`;
+                
+                // Add floating particles
+                setTimeout(()=>{
+                    const p = document.getElementById('intro-particles');
+                    if(p) {
+                        for(let i = 0; i < 20; i++){
+                            let s = document.createElement('div');
+                            s.className = 'particle';
+                            s.style.left = Math.random()*100 + '%';
+                            s.style.top = Math.random()*100 + '%';
+                            s.style.animationDelay = Math.random()*6 + 's';
+                            s.style.background = i%2===0 ? 'var(--neon-blue)' : 'var(--gold)';
+                            p.appendChild(s);
+                        }
+                    }
+                }, 100);
+            } else {
+                container.innerHTML += `<div class="panel neon-border">
+                    <h2>${currentLang === 'en' ? sec.title_en : sec.title_bn}</h2>
+                    <p style="margin-top:1rem;line-height:1.7">${currentLang === 'en' ? sec.content_en : sec.content_bn}</p>
+                </div>`;
+            }
+        });
+    }
+
+    function rotateSlider(){
+        sliderIndex = (sliderIndex + 1) % contentData.sliders.length;
+        const slide = contentData.sliders[sliderIndex];
+        document.getElementById('slider-display').innerText = 
+            currentLang === 'en' ? slide.en : slide.bn;
+    }
+
+    // ==================== SIMULATION ====================
+    function updateSimulation(){
+        // Fixed config for public view
+        const cells = 10;
+        const vpc = 1.0;
+        const invOn = true;
+        
+        const baseDC = (cells * vpc) + (Math.random() * 0.4 - 0.2);
+        const outputAC = invOn ? 220 + (Math.random() * 5 - 2.5) : 0;
+        
+        document.getElementById('meter-dc').innerText = baseDC.toFixed(2) + " V";
+        document.getElementById('meter-ac').innerText = Math.round(outputAC) + " V";
+        document.getElementById('meter-co2').innerText = (85 + Math.random() * 5).toFixed(1) + " %";
+        document.getElementById('meter-eff').innerText = (92 + Math.random() * 3).toFixed(1) + " %";
+        
+        graphData.shift();
+        graphData.push(invOn ? outputAC : baseDC);
+    }
+
+    function drawGraph(){
+        const canvas = document.getElementById('graphCanvas');
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.clientWidth || 400;
+        canvas.height = canvas.clientHeight || 150;
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.strokeStyle = "#66fcf1";
+        ctx.lineWidth = 2;
+        
+        const maxVal = 250; // AC mode
+        for(let i = 0; i < graphData.length; i++){
+            const x = (i / (graphData.length - 1)) * canvas.width;
+            const y = canvas.height - ((graphData[i] / maxVal) * canvas.height);
+            if(i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        
+        // Reference line
+        ctx.strokeStyle = "rgba(69,162,158,0.2)";
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height/2);
+        ctx.lineTo(canvas.width, canvas.height/2);
+        ctx.stroke();
+        
+        requestAnimationFrame(drawGraph);
+    }
+    </script>
+</body>
+</html>
